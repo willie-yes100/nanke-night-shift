@@ -49,7 +49,7 @@ export function pose(z,BM,RIG,TY,smooth,T0){const g=rig(RIG[z.k]),boss=z.bs;let 
  // 從布娃娃爬起來：由倒地姿勢過渡
  if(z.fb0){const f=z.fb0;f.t+=dt;const u=smooth(0,.45,f.t);if(u>=1)z.fb0=null;else{q3.setFromAxisAngle(Y,-z.yaw);v2.copy(f.p).sub(v1.set(z.x,z.y,z.z)).applyQuaternion(q3).divideScalar(z.sc);W[0].lerpVectors(v2,W[0],u);for(const b of ORD){G[b].slerpQuaternions(q2.copy(f.G[b]).premultiply(q3),G[b].clone(),u);const p=PR[b];if(p>=0)W[b].copy(g.off[b]).applyQuaternion(G[p]).add(W[p])}}}
  q3.setFromAxisAngle(Y,z.yaw);mr.compose(v1.set(z.x,z.y,z.z),q3,S1.setScalar(z.sc));
- for(let b=0;b<NB;b++){BM[b].compose(W[b],G[b],z.cut>>b&1?ZS:O1).multiply(g.inv[b]).premultiply(mr)}
+ for(let b=0;b<NB;b++){BM[b].compose(W[b],G[b],z.cut>>b&1?ZS:b===2&&z.k!=='ceo'?HV:O1).multiply(g.inv[b]).premultiply(mr)}
  // 記住關節位置，倒下時接手
  const L=z.lp||(z.lp=new Float32Array(48)),L0=z.l0||(z.l0=new Float32Array(48));L0.set(L);z.ld=dt;for(let i=0;i<16;i++){const b=PB[i];if(i===2)v2.set(0,g.h*.985,g.J[2].z).sub(g.J[2]).applyQuaternion(G[2]).add(W[2]);else if(i===5)v2.copy(g.T[13]).sub(g.J[13]).applyQuaternion(G[13]).add(W[13]);else if(i===8)v2.copy(g.T[14]).sub(g.J[14]).applyQuaternion(G[14]).add(W[14]);else v2.copy(W[b]);v2.applyMatrix4(mr);L[i*3]=v2.x;L[i*3+1]=v2.y;L[i*3+2]=v2.z}
  finish(z,g,BM)}
@@ -74,6 +74,9 @@ function ragPose(z,g,BM){const p=z.rag.p,P=g.P,sk=z.sink||0,fr=(gb,ax0,ax1,u0,u1
  fr(0,9,12,0,15);fr(15,3,6,15,1);G[1].slerpQuaternions(G[0],G[15],.5);rX.set(1,0,0).applyQuaternion(G[15]);at(p,2,rB).sub(at(p,1,rC));basis(m1,rX,rB);rU.copy(P[2]).sub(P[1]);basis(m2,v4.set(1,0,0),rU);G[2].setFromRotationMatrix(m1.multiply(m2.transpose()));
  for(const[b,par,a,c]of[[3,15,3,4],[4,3,4,5],[5,15,6,7],[6,5,7,8],[7,0,9,10],[8,7,10,11],[9,0,12,13],[10,9,13,14]]){rU.copy(P[c]).sub(P[a]).normalize().applyQuaternion(G[par]);at(p,c,rB).sub(at(p,a,rC)).normalize();G[b].copy(G[par]).premultiply(q1.setFromUnitVectors(rU,rB))}
  G[13].copy(G[4]);G[14].copy(G[6]);G[11].copy(G[8]);G[12].copy(G[10]);for(const[b,i]of[[0,0],[15,15],[2,1],[3,3],[4,4],[5,6],[6,7],[7,9],[8,10],[9,12],[10,13],[11,11],[12,14]])at(p,i,W[b]);for(const[b,q]of[[1,0],[13,4],[14,6]])W[b].copy(g.off[b]).multiplyScalar(z.sc).applyQuaternion(G[q]).add(W[q]);
- for(let b=0;b<NB;b++){W[b].y-=sk;BM[b].compose(W[b],G[b],z.cut>>b&1?ZS:S1.setScalar(z.sc)).multiply(g.inv[b])}z.rG=z.rG||[...Array(NB)].map(Q);for(let b=0;b<NB;b++)z.rG[b].copy(G[b])}
+ for(let b=0;b<NB;b++){W[b].y-=sk;BM[b].compose(W[b],G[b],z.cut>>b&1?ZS:S1.setScalar(z.sc*(b===2&&z.k!=='ceo'?HS:1))).multiply(g.inv[b])}z.rG=z.rG||[...Array(NB)].map(Q);for(let b=0;b<NB;b++)z.rG[b].copy(G[b])}
 // 活著的被打倒後爬起來
 export function rise(z){const p=z.rag.p,hx=p[3]-p[0],hz=p[5]-p[2];samp('LayToIdle',0,B,tb,false,false);v1.set(0,1,0).applyQuaternion(q1.set(B[60],B[61],B[62],B[63]));z.yaw=Math.atan2(hx,hz)-Math.atan2(v1.x,v1.z);z.fb0={t:0,p:V3(p[0],p[1],p[2]),G:z.rG.map(q=>q.clone())};z.x=p[0];z.z=p[2];z.rag=null;z.gl=dur('LayToIdle');z.gu=z.gl;z.vx=z.vz=0;z.kv=null;z.sv=0}
+
+/* 「全員升官」那晚：頭變大 */
+export let HS=1;const HV=v3one();function v3one(){return new THREE.Vector3(1,1,1)}export function setHead(s){HS=s;HV.setScalar(s)}
